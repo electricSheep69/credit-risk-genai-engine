@@ -13,3 +13,8 @@ wheels/
 
 # OS files
 .DS_Store
+
+# Local editor & agent tooling
+.agents/
+.claude/
+.vscode/
