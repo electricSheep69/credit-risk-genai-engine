@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -7,8 +8,24 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.adverse_action import get_adverse_action_reasons
-from src.genai_analyst import ask_portfolio
+from src.genai_analyst import DEFAULT_MODEL, ask_portfolio
 from src.optimizer import evaluate_cutoffs, select_optimal_cutoff
+
+
+def _sync_streamlit_secrets() -> str:
+    """Copy Gemini settings from st.secrets into os.environ when deployed on cloud."""
+    try:
+        secrets = st.secrets
+        for key in ("GEMINI_API_KEY", "GEMINI_MODEL"):
+            if key in secrets and not os.getenv(key):
+                os.environ[key] = str(secrets[key])
+    except (FileNotFoundError, KeyError, RuntimeError, AttributeError):
+        # Local runs use .env / environment variables instead
+        return os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+    return os.getenv("GEMINI_MODEL", DEFAULT_MODEL)
+
+
+ACTIVE_GEMINI_MODEL = _sync_streamlit_secrets()
 
 st.set_page_config(
     page_title="Credit risk & GenAI decision engine",
@@ -438,7 +455,7 @@ with tab3:
             st.spinner("Validating SQL, querying DuckDB, and checking grounding..."),
         ):
             try:
-                result = ask_portfolio(user_prompt)
+                result = ask_portfolio(user_prompt, model=ACTIVE_GEMINI_MODEL)
                 assistant_payload = {
                     "role": "assistant",
                     "content": result["summary"],

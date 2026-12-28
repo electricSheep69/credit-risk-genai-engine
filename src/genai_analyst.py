@@ -331,7 +331,6 @@ def log_audit_event(
     log_path: Path = AUDIT_LOG_PATH,
 ) -> dict[str, Any]:
     """Append a structured governance audit record to local JSONL log."""
-    log_path.parent.mkdir(parents=True, exist_ok=True)
     grounding_ok = grounding["grounded"] if grounding is not None else None
     ungrounded_tokens = grounding["ungrounded_tokens"] if grounding is not None else []
     human_review_flag = (status != "ok") or (grounding_ok is False)
@@ -348,8 +347,13 @@ def log_audit_event(
         "human_review_flag": human_review_flag,
         "error": error,
     }
-    with log_path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record) + "\n")
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record) + "\n")
+    except OSError:
+        # Cloud deployments with read-only filesystems should still return results
+        pass
     return record
 
 
