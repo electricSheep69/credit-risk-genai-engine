@@ -18,3 +18,7 @@ wheels/
 .agents/
 .claude/
 .vscode/
+
+# Runtime audit logs
+logs/
+

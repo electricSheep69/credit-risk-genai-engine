@@ -1,0 +1,51 @@
+{
+  "split": {
+    "total_rows": 32409,
+    "train_rows": 25927,
+    "test_rows": 6482,
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5
+  },
+  "models": [
+    {
+      "variant": "full",
+      "n_raw_features": 12,
+      "n_encoded_features": 26,
+      "excluded_features": [],
+      "roc_auc": 0.9516,
+      "gini": 0.9032,
+      "pr_auc": 0.9095,
+      "ks_statistic": 0.7665,
+      "brier_raw": 0.0689,
+      "brier_calibrated": 0.051,
+      "ece_raw": 0.0977,
+      "ece_calibrated": 0.0065,
+      "mean_pd_raw": 0.3148,
+      "mean_pd_calibrated": 0.2222,
+      "actual_default_rate": 0.2188
+    },
+    {
+      "variant": "application_only",
+      "n_raw_features": 10,
+      "n_encoded_features": 18,
+      "excluded_features": [
+        "loan_grade",
+        "loan_int_rate"
+      ],
+      "roc_auc": 0.9122,
+      "gini": 0.8244,
+      "pr_auc": 0.8302,
+      "ks_statistic": 0.6605,
+      "brier_raw": 0.1044,
+      "brier_calibrated": 0.0795,
+      "ece_raw": 0.1349,
+      "ece_calibrated": 0.0106,
+      "mean_pd_raw": 0.3515,
+      "mean_pd_calibrated": 0.2213,
+      "actual_default_rate": 0.2188
+    }
+  ],
+  "auc_delta_full_minus_app_only": 0.0394,
+  "gini_delta_full_minus_app_only": 0.0788
+}

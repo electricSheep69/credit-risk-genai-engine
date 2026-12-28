@@ -1,7 +1,7 @@
 [project]
 name = "credit-risk-genai-engine"
 version = "0.1.0"
-description = "Add your description here"
+description = "Explainable credit risk PD engine with Platt calibration, leak-free profit optimization, and guarded DuckDB Text-to-SQL"
 readme = "README.md"
 authors = [
     { name = "Pankaj Singh", email = "me_pankaj@live.in" }
@@ -17,6 +17,7 @@ dependencies = [
     "python-dotenv>=1.2.5",
     "scikit-learn>=1.10.0",
     "shap>=0.54.1",
+    "sqlglot>=30.41.0",
     "streamlit>=1.69.0",
     "tabulate>=0.10.0",
     "xgboost>=3.5.0",
@@ -28,3 +29,20 @@ credit-risk-genai-engine = "credit_risk_genai_engine:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+ignore = ["TRY004"]

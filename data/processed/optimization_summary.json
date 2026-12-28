@@ -1,0 +1,43 @@
+{
+  "policy": {
+    "lgd": 0.6,
+    "term_years": 1.0,
+    "cost_of_funds": 0.0
+  },
+  "naive_050_test": {
+    "pd_cutoff": 0.5,
+    "approved_loans": 5349.0,
+    "approval_rate_pct": 82.52,
+    "approved_default_rate_pct": 6.36,
+    "total_expected_profit": 2745220.17,
+    "total_realized_profit": 3096360.42
+  },
+  "oof_selected_expected_cutoff": 0.18,
+  "oof_selected_expected_test": {
+    "pd_cutoff": 0.18,
+    "approved_loans": 4691.0,
+    "approval_rate_pct": 72.37,
+    "approved_default_rate_pct": 4.24,
+    "total_expected_profit": 3186384.99,
+    "total_realized_profit": 3194031.75
+  },
+  "oof_selected_expected_lift_usd": 97671.33,
+  "oof_selected_expected_lift_pct": 3.15,
+  "oof_selected_realized_cutoff": 0.19,
+  "oof_selected_realized_test": {
+    "pd_cutoff": 0.19,
+    "approved_loans": 4750.0,
+    "approval_rate_pct": 73.28,
+    "approved_default_rate_pct": 4.46,
+    "total_expected_profit": 3183130.66,
+    "total_realized_profit": 3165776.08
+  },
+  "in_sample_test_oracle_diagnostic": {
+    "pd_cutoff": 0.24,
+    "approved_loans": 4953.0,
+    "approval_rate_pct": 76.41,
+    "approved_default_rate_pct": 4.78,
+    "total_expected_profit": 3144015.6,
+    "total_realized_profit": 3214560.17
+  }
+}
