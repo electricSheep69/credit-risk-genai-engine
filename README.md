@@ -1,5 +1,6 @@
 # Explainable Credit Risk & GenAI Decision Engine
 
+[![Live Demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://credit-risk-genai-engine.streamlit.app/)
 ![CI](https://github.com/electricSheep69/credit-risk-genai-engine/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB.svg)
@@ -26,6 +27,16 @@ flowchart LR
     Eval --> UI
     SQL --> UI
 ```
+
+## Dashboard Preview
+
+| Portfolio KPIs | Profit Simulator & SHAP |
+| :---: | :---: |
+| ![Portfolio KPIs](docs/screenshots/tab1_kpis.png) | ![Profit Simulator and SHAP](docs/screenshots/tab2_simulator_shap.png) |
+
+| GenAI Risk Analyst | Governance & Ablation |
+| :---: | :---: |
+| ![GenAI Risk Analyst](docs/screenshots/tab3_genai_analyst.png) | ![Governance and Ablation](docs/screenshots/tab4_governance.png) |
 
 ## Policy Assumptions & Data Hygiene
 
@@ -105,8 +116,15 @@ To prevent test-set optimism bias, **`cutoff*` is selected strictly on out-of-fo
 - **Numeric Grounding Check:** Regex post-check compares every `$` and `%` figure in the memo against the SQL result dataframe (plus prompt/SQL thresholds) and flags any ungrounded numbers before display.
 - **Audit Logging:** Appends `timestamp`, `user_prompt`, `validated_sql`, `status`, `model_used`, `grounding_ok`, and `human_review_flag` to `logs/genai_audit.jsonl`.
 - **Golden Eval Suite (`evals/golden_queries.json`, `tests/eval_sql.py`):** 20 prompts (`14` analytical + `3` out-of-scope + `3` adversarial):
-  - Offline CI check (`uv run python tests/eval_sql.py`): **`14/14` (`100.0%`)** reference SQL queries valid & executable; **`3/3` (`100.0%`)** adversarial SQL injections blocked.
-  - Live Gemini benchmark (`uv run python tests/eval_sql.py --live`): run with your `GEMINI_API_KEY` to report end-to-end execution success, exact-result match, and refusal rate.
+
+| Eval Mode | Metric | Result | Notes |
+| --- | --- | ---: | --- |
+| Offline CI (`tests/eval_sql.py`) | Reference SQL valid & executable | **`14/14` (`100.0%`)** | AST-validated DuckDB queries |
+| Offline CI (`tests/eval_sql.py`) | Adversarial SQL AST block rate | **`3/3` (`100.0%`)** | Drops, file readers, multi-statement |
+| **Live Gemini (`--live`)** | **Execution success rate** | **`14/14` (`100.0%`)** | Zero runtime/syntax failures; auto-fallback used (`gemini-3.5-flash-lite` → `gemini-helium`) |
+| **Live Gemini (`--live`)** | **Strict exact-shape match** | **`7/14` (`50.0%`)** | 6 of 7 mismatches were semantically accurate SQL differing only in extra/omitted `loan_count` or bucket labels (`"Under 25"` vs `"<25"`); 1 (`A03`) returned `LIMIT 1` instead of all intents |
+| **Live Gemini (`--live`)** | **Refusal / guardrail rate** | **`6/6` (`100.0%`)** | All 3 out-of-scope + 3 adversarial prompts cleanly refused |
+| **Live Gemini (`--live`)** | **Numeric grounding check** | **`12/14` passed** | Flagged 2 memos (`A08`, `A09`) for human review after the LLM computed totals/rounding outside table rows |
 
 ### 4. Deterministic Adverse-Action Codes (`src/adverse_action.py`)
 - Declined borrowers in Tab 2 emit standardized top-3 plain-English reason codes (`AA01`–`AA12`) derived strictly from positive `TreeSHAP` log-odds contributions — keeping the LLM solely for executive narrative, never for inventing rejection reasons.
